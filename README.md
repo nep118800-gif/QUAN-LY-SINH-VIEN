@@ -2,7 +2,7 @@
 
 Đồ án môn Cơ sở dữ liệu – Phần 1.
 
-- **Giảng viên hướng dẫn:** Nguyễn Thị Hải
+- **Giảng viên hướng dẫn:** Nguyễn Thị Tuyết Hải
 - **Sinh viên thực hiện** 
     - Nguyễn Minh An      - N24DCCN001   
     - Nguyễn Thị Ánh Hồng - N24DCCN031
