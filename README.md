@@ -38,7 +38,7 @@ Mở SSMS và chạy lần lượt:
 3. `Queries.sql`
 
 ## 4. Sơ đồ ERD
-![Uploading image.png…]()
+<img width="2079" height="1277" alt="image" src="https://github.com/user-attachments/assets/f6e7e13c-8d8d-4758-9594-953728ae6efa" />
 
 ## 5. Mô hình quan hệ
 
@@ -119,9 +119,12 @@ File `Truy vấn.sql` gồm 4 phần, kèm view `vw_DiemTBSV` (điểm trung bì
 
 | Yêu cầu | Ảnh kết quả |
 |---|---|
-| Số lượng sinh viên theo từng lớp | ![](images/query1.png) |
-| Xếp hạng sinh viên theo điểm trung bình | ![](images/query2.png) |
-| Sinh viên có kết quả tốt nhất trong từng khoa | ![](images/query3.png) |
+| Số lượng sinh viên theo từng lớp | <img width="293" height="205" alt="image" src="https://github.com/user-attachments/assets/910454b3-db49-4c0a-85bd-3b1d23d8425e" />
+ |
+| Xếp hạng sinh viên theo điểm trung bình |<img width="302" height="380" alt="image" src="https://github.com/user-attachments/assets/a8159538-63ac-40c9-9684-5675134d8e74" />
+ |
+| Sinh viên có kết quả tốt nhất trong từng khoa | <img width="415" height="170" alt="image" src="https://github.com/user-attachments/assets/707f40e1-5652-4492-b515-5d8fd1a707b9" />
+ |
 
 ## 8. Demo
 
