@@ -42,10 +42,6 @@ Mở SSMS và chạy lần lượt:
 
 ## 5. Mô hình quan hệ
 
-Khóa chính được gạch chân, khóa ngoại được in nghiêng.
-
-## 5. Mô hình quan hệ
-
 Khóa chính được <ins>gạch chân</ins>, khóa ngoại được *in nghiêng*.
 
 - Khoa(<ins>MaKhoa</ins>, TenKhoa, NamThanhLap, SDT)
@@ -109,7 +105,7 @@ Tách thành:
 
 ## 7. Các câu truy vấn
 
-File `Truy vấn.sql` gồm 4 phần, kèm view `vw_DiemTBSV` (điểm trung bình theo tín chỉ):
+File `Queries.sql` gồm 4 phần, kèm view `vw_DiemTBSV` (điểm trung bình theo tín chỉ):
 
 | Phần | Nội dung | Kỹ thuật sử dụng |
 |---|---|---|
