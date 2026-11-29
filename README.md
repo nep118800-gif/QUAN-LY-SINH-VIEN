@@ -44,16 +44,19 @@ Mở SSMS và chạy lần lượt:
 
 Khóa chính được gạch chân, khóa ngoại được in nghiêng.
 
-```
-Khoa(MaKhoa, TenKhoa, NamThanhLap, SDT)
-MonHoc(MaMH, TenMH, SoTinChi, MaKhoa*)
-GiangVien(MaGV, HoTen, NgaySinh, GioiTinh, HocVi, Email, MaKhoa*)
-Lop(MaLop, TenLop, KhoaHoc, MaKhoa*, MaGVCN*)
-SinhVien(MaSV, HoTen, NgaySinh, GioiTinh, DiaChi, Email, SDT, MaLop*)
-LopHocPhan(MaLHP, MaMH*, MaGV*, HocKy, NamHoc, PhongHoc, SiSoToiDa)
-DangKy(MaSV*, MaLHP*, NgayDangKy)
-KetQua(MaSV*, MaLHP*, DiemCC, DiemGK, DiemCK, DiemTK)
-```
+## 5. Mô hình quan hệ
+
+Khóa chính được <ins>gạch chân</ins>, khóa ngoại được *in nghiêng*.
+
+- Khoa(<ins>MaKhoa</ins>, TenKhoa, NamThanhLap, SDT)
+- MonHoc(<ins>MaMH</ins>, TenMH, SoTinChi, *MaKhoa*)
+- GiangVien(<ins>MaGV</ins>, HoTen, NgaySinh, GioiTinh, HocVi, Email, *MaKhoa*)
+- Lop(<ins>MaLop</ins>, TenLop, KhoaHoc, *MaKhoa*, *MaGVCN*)
+- SinhVien(<ins>MaSV</ins>, HoTen, NgaySinh, GioiTinh, DiaChi, Email, SDT, *MaLop*)
+- LopHocPhan(<ins>MaLHP</ins>, *MaMH*, *MaGV*, HocKy, NamHoc, PhongHoc, SiSoToiDa)
+- DangKy(<ins>*MaSV*</ins>, <ins>*MaLHP*</ins>, NgayDangKy)
+- KetQua(<ins>*MaSV*</ins>, <ins>*MaLHP*</ins>, DiemCC, DiemGK, DiemCK, DiemTK)
+
 
 (Dấu `*` là khóa ngoại. Khóa chính của `DangKy` và `KetQua` là cặp `(MaSV, MaLHP)`.)
 
