@@ -1,0 +1,128 @@
+# Quản lý sinh viên (SQL Server)
+
+Đồ án môn Cơ sở dữ liệu – Phần 1.
+
+- **Sinh viên thực hiện:** Họ tên – MSSV
+- **Sinh viên thực hiện** 
+    - Nguyễn Minh An      - N24DCCN001   
+    - Nguyễn Thị Ánh Hồng - N24DCCN031
+    - Bùi Đức Hoàng Phúc  - N24DCCN060
+    - Vũ Đại Việt         - N24DCCN091
+- **Công cụ:** SQL Server, SSMS
+
+## 1. Giới thiệu
+
+Hệ thống quản lý sinh viên gồm 4 phần:
+
+1. Sinh viên
+2. Môn học và khoa
+3. Giảng viên và lớp học
+4. Đăng ký môn học và kết quả
+
+## 2. Cấu trúc repo
+
+```
+├── README.md
+├── QLSinhVien.sql     # Tạo CSDL và các bảng
+├── InsertData.sql     # Thêm dữ liệu mẫu
+├── Queries.sql       # Các câu truy vấn (4 phần)
+└── images/            # Ảnh kết quả chạy
+```
+
+## 3. Hướng dẫn chạy
+
+Mở SSMS và chạy lần lượt:
+
+1. `QLSinhVien.sql` (lưu ý: file này **xóa và tạo lại** CSDL `QLSinhVien`)
+2. `InsertData.sql`
+3. `Queries.sql`
+
+## 4. Sơ đồ ERD
+![Uploading image.png…]()
+
+## 5. Mô hình quan hệ
+
+Khóa chính được gạch chân, khóa ngoại được in nghiêng.
+
+```
+Khoa(MaKhoa, TenKhoa, NamThanhLap, SDT)
+MonHoc(MaMH, TenMH, SoTinChi, MaKhoa*)
+GiangVien(MaGV, HoTen, NgaySinh, GioiTinh, HocVi, Email, MaKhoa*)
+Lop(MaLop, TenLop, KhoaHoc, MaKhoa*, MaGVCN*)
+SinhVien(MaSV, HoTen, NgaySinh, GioiTinh, DiaChi, Email, SDT, MaLop*)
+LopHocPhan(MaLHP, MaMH*, MaGV*, HocKy, NamHoc, PhongHoc, SiSoToiDa)
+DangKy(MaSV*, MaLHP*, NgayDangKy)
+KetQua(MaSV*, MaLHP*, DiemCC, DiemGK, DiemCK, DiemTK)
+```
+
+(Dấu `*` là khóa ngoại. Khóa chính của `DangKy` và `KetQua` là cặp `(MaSV, MaLHP)`.)
+
+| Bảng | Khóa chính | Khóa ngoại |
+|---|---|---|
+| Khoa | MaKhoa | – |
+| MonHoc | MaMH | MaKhoa → Khoa |
+| GiangVien | MaGV | MaKhoa → Khoa |
+| Lop | MaLop | MaKhoa → Khoa, MaGVCN → GiangVien |
+| SinhVien | MaSV | MaLop → Lop |
+| LopHocPhan | MaLHP | MaMH → MonHoc, MaGV → GiangVien |
+| DangKy | (MaSV, MaLHP) | MaSV → SinhVien, MaLHP → LopHocPhan |
+| KetQua | (MaSV, MaLHP) | (MaSV, MaLHP) → DangKy |
+
+## 6. Chuẩn hóa
+
+### Bảng ban đầu (chưa chuẩn hóa)
+
+```
+DangKyMon(MaSV, HoTenSV, NgaySinh, MaLop, TenLop, KhoaHoc, MaKhoa, TenKhoa,
+          MaLHP, MaMH, TenMH, SoTinChi, MaGV, HoTenGV, HocKy, NamHoc,
+          NgayDangKy, DiemCC, DiemGK, DiemCK)
+```
+
+Khóa chính: `(MaSV, MaLHP)`.
+
+### 1NF
+Mọi thuộc tính đều nguyên tử, không có nhóm lặp (mỗi dòng là một lượt đăng ký của một sinh viên vào một lớp học phần; các điểm thành phần là các cột riêng).
+
+### 2NF – loại phụ thuộc một phần vào khóa
+Các phụ thuộc hàm chỉ phụ thuộc một phần khóa `(MaSV, MaLHP)`:
+- `MaSV → HoTenSV, NgaySinh, MaLop, TenLop, KhoaHoc, MaKhoa, TenKhoa`
+- `MaLHP → MaMH, TenMH, SoTinChi, MaGV, HoTenGV, HocKy, NamHoc`
+
+Tách thành:
+- `SinhVien(MaSV, ...)`
+- `LopHocPhan(MaLHP, ...)`
+- `DangKy(MaSV, MaLHP, NgayDangKy)` và `KetQua(MaSV, MaLHP, DiemCC, DiemGK, DiemCK)`
+
+### 3NF – loại phụ thuộc bắc cầu
+- `MaLop → TenLop, KhoaHoc, MaKhoa, MaGVCN` → tách bảng `Lop`
+- `MaKhoa → TenKhoa, NamThanhLap, SDT` → tách bảng `Khoa`
+- `MaMH → TenMH, SoTinChi, MaKhoa` → tách bảng `MonHoc`
+- `MaGV → HoTen, NgaySinh, GioiTinh, HocVi, Email, MaKhoa` → tách bảng `GiangVien`
+
+### Kết quả
+8 bảng `Khoa`, `MonHoc`, `GiangVien`, `Lop`, `SinhVien`, `LopHocPhan`, `DangKy`, `KetQua`. Ở mỗi bảng, mọi thuộc tính không khóa chỉ phụ thuộc vào khóa chính nên đạt **3NF** (các vế trái của phụ thuộc hàm đều là khóa nên cũng đạt BCNF).
+
+**Ghi chú:** `DiemTK` là cột tính toán (`DiemCC*0.1 + DiemGK*0.3 + DiemCK*0.6`), không lưu dữ liệu dư thừa.
+
+## 7. Các câu truy vấn
+
+File `Truy vấn.sql` gồm 4 phần, kèm view `vw_DiemTBSV` (điểm trung bình theo tín chỉ):
+
+| Phần | Nội dung | Kỹ thuật sử dụng |
+|---|---|---|
+| 1. Sinh viên | Tìm kiếm, lọc theo giới tính/ngày sinh/khoa, thống kê, xếp hạng | `LIKE`, `BETWEEN`, `GROUP BY`, `RANK()`, subquery |
+| 2. Môn học và khoa | Số môn theo khoa, môn nhiều tín chỉ, khoa chưa có môn | `JOIN`, `HAVING`, `NOT EXISTS`, `TOP WITH TIES` |
+| 3. Giảng viên và lớp | Sĩ số lớp, giảng viên chủ nhiệm, giảng viên chưa phân công | `LEFT JOIN`, subquery, `RANK()` |
+| 4. Đăng ký và kết quả | Đăng ký theo học kỳ, điểm trung bình, đạt/không đạt | `CASE`, view, chia (`NOT EXISTS` lồng), `RANK() OVER (PARTITION BY ...)` |
+
+Ảnh kết quả một số câu tiêu biểu:
+
+| Yêu cầu | Ảnh kết quả |
+|---|---|
+| Số lượng sinh viên theo từng lớp | ![](images/query1.png) |
+| Xếp hạng sinh viên theo điểm trung bình | ![](images/query2.png) |
+| Sinh viên có kết quả tốt nhất trong từng khoa | ![](images/query3.png) |
+
+## 8. Demo
+
+🎥 Video demo: [Dán link YouTube/Google Drive tại đây](https://)
