@@ -1,1 +1,165 @@
+/*   NỘI DUNG 2: DEMO CHƯƠNG 13 – XML */
+
+USE QLSinhVien;
+GO
+
+/* ===== PHẦN 1 – PHÚC: MỤC 13.1 VÀ 13.2 ===== */
+-- 1A. Dữ liệu có cấu trúc: bảng sinh viên.
+SELECT MaSV, HoTen, NgaySinh, MaLop
+FROM dbo.SinhVien
+WHERE MaSV IN ('SV001', 'SV002')
+ORDER BY MaSV;
+GO
+
+-- 1B. Dữ liệu bán cấu trúc: chuyển hai sinh viên thành cây XML.
+SELECT MaSV AS [@MaSV], HoTen, NgaySinh, MaLop
+FROM dbo.SinhVien
+WHERE MaSV IN ('SV001', 'SV002')
+ORDER BY MaSV
+FOR XML PATH('SinhVien'), ROOT('DanhSachSinhVien'), TYPE;
+GO
+
+/* ===== PHẦN 2 – HỒNG: MỤC 13.3 =====
+   Chạy ngoài SSMS bằng CMD ở thư mục chứa demo_muc_13_3_final.py:
+     python -m pip install lxml
+     python demo_muc_13_3_final.py
+   Nhập 5 để chạy cả bốn kịch bản; 0 để thoát.
+   Kịch bản sai cú pháp, sai XSD và sai DTD được thiết kế để báo FAIL.
+   ============================================================ */
+
+/* ===== PHẦN 3 – VIỆT: MỤC 13.4 VÀ 13.5 ===== */
+-- 3A. Trích xuất XML giảng viên và lớp học phần.
+SELECT g.MaGV AS [@MaGV], g.HoTen,
+       (SELECT l.MaLHP AS [@MaLHP], m.TenMH, l.SiSoToiDa
+        FROM dbo.LopHocPhan l
+        JOIN dbo.MonHoc m ON m.MaMH = l.MaMH
+        WHERE l.MaGV = g.MaGV
+        ORDER BY l.MaLHP
+        FOR XML PATH('LopHocPhan'), TYPE)
+FROM dbo.GiangVien g
+ORDER BY g.MaGV
+FOR XML PATH('GiangVien'), ROOT('DanhSachGiangVien'), TYPE;
+GO
+
+-- 3B. Lưu tạm dữ liệu XML trong biến và truy vấn XPath/XQuery.
+-- Chạy toàn bộ khối này, không chỉ chọn một SELECT (biến @xml phải tồn tại).
+DECLARE @xml XML;
+SET @xml = (
+    SELECT g.MaGV AS [@MaGV], g.HoTen,
+           (SELECT l.MaLHP AS [@MaLHP], m.TenMH, l.SiSoToiDa
+            FROM dbo.LopHocPhan l
+            JOIN dbo.MonHoc m ON m.MaMH = l.MaMH
+            WHERE l.MaGV = g.MaGV
+            ORDER BY l.MaLHP
+            FOR XML PATH('LopHocPhan'), TYPE)
+    FROM dbo.GiangVien g
+    ORDER BY g.MaGV
+    FOR XML PATH('GiangVien'), ROOT('DanhSachGiangVien'), TYPE
+);
+
+-- 3B.1. XPath: họ tên các giảng viên.
+SELECT @xml.query('/DanhSachGiangVien/GiangVien/HoTen') AS DanhSachHoTen;
+
+-- 3B.2. XPath: lớp học phần của GV001.
+SELECT @xml.query('//GiangVien[@MaGV="GV001"]/LopHocPhan') AS LopCuaGV001;
+
+-- 3B.3. XPath: lớp có sĩ số tối đa lớn hơn 40.
+SELECT @xml.query('//LopHocPhan[xs:integer((SiSoToiDa/text())[1]) > 40]') AS LopHocPhan;
+
+-- 3B.4. XQuery: thống kê số lớp học phần của từng giảng viên.
+SELECT @xml.query('
+    for $g in /DanhSachGiangVien/GiangVien
+    return
+        <ThongKe MaGV="{data($g/@MaGV)}">
+            {$g/HoTen}
+            <SoLop>{count($g/LopHocPhan)}</SoLop>
+        </ThongKe>
+') AS ThongKe;
+GO
+
+/* ===== PHẦN 4 – AN: MỤC 13.6 VÀ 13.7 ===== */
+
+-- 4.1. Tạo phần tử, nhiều phần tử, thuộc tính và gốc XML.
+SELECT MaSV AS [@MaSV], HoTen, MaLop
+FROM dbo.SinhVien WHERE MaSV = 'SV001'
+FOR XML PATH('SinhVien'), ROOT('DanhSachSinhVien'), TYPE;
+GO
+
+-- 4.2. View XML: mỗi sinh viên một dòng, với cây đăng ký và kết quả.
+-- LEFT JOIN để giữ các đăng ký chưa có điểm; NULL được bỏ khỏi XML.
+CREATE OR ALTER VIEW dbo.vw_XML_BangDiem
+AS
+SELECT s.MaSV,
+       (SELECT s.MaSV AS [@MaSV], s.HoTen,
+          (SELECT d.MaLHP AS [@MaLHP], l.HocKy, l.NamHoc,
+                  d.NgayDangKy,
+                  m.MaMH AS [MonHoc/@MaMH],
+                  m.TenMH AS [MonHoc/TenMH],
+                  m.SoTinChi AS [MonHoc/SoTinChi],
+                  k.DiemCC AS [KetQua/DiemCC],
+                  k.DiemGK AS [KetQua/DiemGK],
+                  k.DiemCK AS [KetQua/DiemCK],
+                  k.DiemTK AS [KetQua/DiemTK],
+                  CASE WHEN k.DiemTK IS NULL THEN N'Chưa có điểm'
+                       WHEN k.DiemTK >= 4 THEN N'Đạt'
+                       ELSE N'Không đạt' END AS [KetQua/TrangThai]
+           FROM dbo.DangKy AS d
+           JOIN dbo.LopHocPhan AS l ON l.MaLHP = d.MaLHP
+           JOIN dbo.MonHoc AS m ON m.MaMH = l.MaMH
+           LEFT JOIN dbo.KetQua AS k
+              ON k.MaSV = d.MaSV AND k.MaLHP = d.MaLHP
+           WHERE d.MaSV = s.MaSV
+           ORDER BY l.NamHoc, l.HocKy, d.MaLHP
+           FOR XML PATH('LopHocPhan'), ROOT('DanhSachDangKy'), TYPE)
+        FOR XML PATH('SinhVien'), TYPE) AS BangDiemXML
+FROM dbo.SinhVien AS s;
+GO
+SELECT MaSV, BangDiemXML FROM dbo.vw_XML_BangDiem WHERE MaSV = 'SV001';
+-- SV016 chưa đăng ký; SV001 có đăng ký LHP008 nhưng chưa có điểm.
+SELECT MaSV, BangDiemXML FROM dbo.vw_XML_BangDiem WHERE MaSV = 'SV016';
+SELECT BangDiemXML FROM dbo.vw_XML_BangDiem ORDER BY MaSV
+FOR XML PATH(''), ROOT('DanhSachSinhVien'), TYPE;
+GO
+
+-- 4.3. Đổi gốc sang môn học: môn học > lớp học phần > sinh viên.
+SELECT m.MaMH AS [@MaMH], m.TenMH,
+       (SELECT l.MaLHP AS [@MaLHP], l.HocKy, l.NamHoc,
+               (SELECT s.MaSV AS [@MaSV], s.HoTen, k.DiemTK
+                FROM dbo.DangKy d
+                JOIN dbo.SinhVien s ON s.MaSV = d.MaSV
+                LEFT JOIN dbo.KetQua k ON k.MaSV = d.MaSV AND k.MaLHP = d.MaLHP
+                WHERE d.MaLHP = l.MaLHP
+                ORDER BY s.MaSV FOR XML PATH('SinhVien'), TYPE)
+        FROM dbo.LopHocPhan l WHERE l.MaMH = m.MaMH
+        ORDER BY l.MaLHP FOR XML PATH('LopHocPhan'), TYPE)
+FROM dbo.MonHoc m
+WHERE m.MaMH = 'MH001'
+FOR XML PATH('MonHoc'), ROOT('DanhSachMonHoc'), TYPE;
+GO
+
+-- 4.4. Phá chu trình Khoa—MonHoc—LopHocPhan—GiangVien—Khoa.
+-- GiangVien xuất hiện ở hai nhánh với vai trò khác nhau, không thêm dòng vào bảng.
+SELECT k.MaKhoa AS [@MaKhoa], k.TenKhoa,
+       (SELECT m.MaMH AS [@MaMH], m.TenMH,
+               (SELECT l.MaLHP AS [@MaLHP], l.HocKy, l.NamHoc,
+                       g.MaGV AS [GiangVienGiangDay/@MaGV],
+                       g.HoTen AS [GiangVienGiangDay/HoTen]
+                FROM dbo.LopHocPhan l
+                JOIN dbo.GiangVien g ON g.MaGV = l.MaGV
+                WHERE l.MaMH = m.MaMH
+                ORDER BY l.MaLHP FOR XML PATH('LopHocPhan'), TYPE)
+        FROM dbo.MonHoc m WHERE m.MaKhoa = k.MaKhoa
+        ORDER BY m.MaMH FOR XML PATH('MonHoc'), ROOT('DanhSachMonHoc'), TYPE),
+       (SELECT g.MaGV AS [@MaGV], g.HoTen
+        FROM dbo.GiangVien g WHERE g.MaKhoa = k.MaKhoa
+        ORDER BY g.MaGV FOR XML PATH('GiangVienThuocKhoa'), ROOT('DanhSachGiangVien'), TYPE)
+FROM dbo.Khoa k WHERE k.MaKhoa = 'CNTT'
+FOR XML PATH('Khoa'), ROOT('DanhSachKhoa'), TYPE;
+GO
+
+-- 4.5. Đối chiếu số lượt đăng ký trong XML với bảng quan hệ.
+SELECT v.MaSV, v.BangDiemXML.value('count(/SinhVien/DanhSachDangKy/LopHocPhan)', 'int') AS SoLopTrongXML,
+       (SELECT COUNT(*) FROM dbo.DangKy d WHERE d.MaSV = v.MaSV) AS SoLopTrongCSDL
+FROM dbo.vw_XML_BangDiem v ORDER BY v.MaSV;
+GO
 
