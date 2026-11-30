@@ -125,4 +125,5 @@ File `Queries.sql` gồm 4 phần, kèm view `vw_DiemTBSV` (điểm trung bình 
 ## 8. Demo
 
 🎥 Video demo: [Dán link YouTube/Google Drive tại đây](https://)
+
 📊 powerpoint trình bày: https://www.canva.com/design/DAHbiQNaZxQ/JKVSxORXhUvBff3a5LTT2A/edit?fbclid=IwY2xjawVuQ3tleHRuA2FlbQIxMABwZG9mBWJyaWQRMU1aT2pLdnpWeE9pVXN6NDRzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfm2WQ7Qcy0y_2Getv7TKGSFcPVAT_gGhOuPPNZbBJCQzk1ecQwcOCkzeARuk_aem_qRMgH9zhYKMuSoeNnYpcwA
