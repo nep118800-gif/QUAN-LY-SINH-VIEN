@@ -38,7 +38,7 @@ Mở SSMS và chạy lần lượt:
 3. `Queries.sql`
 
 ## 4. Sơ đồ ERD
-<img width="2079" height="1277" alt="image" src="https://github.com/user-attachments/assets/f6e7e13c-8d8d-4758-9594-953728ae6efa" />
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/02c0546c-c7f8-4a7c-bb30-28563b843cdc" />
 
 ## 5. Mô hình quan hệ
 
